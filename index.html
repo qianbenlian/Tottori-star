@@ -86,6 +86,42 @@
       filter: drop-shadow(0 -6px 20px rgba(0, 0, 0, 0.95));
     }
 
+    /* 昼間観測時の案内バナー */
+    .daytime-hint-banner {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(6, 18, 41, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 11px;
+      color: #fef08a;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 25;
+      pointer-events: auto;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
+    }
+    .daytime-hint-banner.visible {
+      display: flex;
+    }
+    .daytime-hint-btn {
+      background: var(--accent-gold);
+      color: #0f172a;
+      border: none;
+      border-radius: 12px;
+      padding: 3px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .planetarium-grid {
       position: absolute;
       top: 45%;
@@ -374,7 +410,7 @@
       padding: 16px;
     }
     .search-sheet { height: 60vh; max-height: 520px; display: flex; flex-direction: column; }
-    .settings-sheet { height: 55vh; display: flex; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .settings-sheet { height: 60vh; display: flex; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 
     .chat-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid rgba(56, 189, 248, 0.25); flex-shrink: 0; }
 
@@ -672,6 +708,12 @@
     </svg>
   </div>
 
+  <!-- 昼間観測時の案内ヒントバナー -->
+  <div id="daytime-hint-banner" class="daytime-hint-banner">
+    <span>☀️ 現在は昼間の空です（明るい1等星や惑星が見えます）</span>
+    <button class="daytime-hint-btn" onclick="setCustomTime('tonight_20')">今夜の星空へ ➔</button>
+  </div>
+
   <!-- ガイド枠＋自動星名HUDラベル -->
   <div id="planetarium-grid" class="planetarium-grid">
     <div class="grid-inner-ring"></div>
@@ -840,10 +882,11 @@
         <span style="font-size:11px; color:var(--text-sub); cursor:pointer;" onclick="toggleTimeModal()">閉じる</span>
       </div>
       <div class="time-options">
-        <button class="time-opt-btn active" onclick="setCustomTime('live')">現在時刻 (ライブ)</button>
-        <button class="time-opt-btn" onclick="setCustomTime('tonight_20')">今夜 20:00</button>
-        <button class="time-opt-btn" onclick="setCustomTime('tonight_22')">今夜 22:00</button>
-        <button class="time-opt-btn" onclick="setCustomTime('midnight_02')">深夜 02:00</button>
+        <button id="time-opt-live" class="time-opt-btn active" onclick="setCustomTime('live')">現在時刻 (ライブ)</button>
+        <button id="time-opt-sunset" class="time-opt-btn" onclick="setCustomTime('sunset_1730')">夕暮れ 17:30</button>
+        <button id="time-opt-20" class="time-opt-btn" onclick="setCustomTime('tonight_20')">今夜 20:00</button>
+        <button id="time-opt-22" class="time-opt-btn" onclick="setCustomTime('tonight_22')">今夜 22:00</button>
+        <button id="time-opt-02" class="time-opt-btn" style="grid-column: span 2;" onclick="setCustomTime('midnight_02')">深夜 02:00</button>
       </div>
     </div>
 
@@ -912,13 +955,13 @@
         <div id="chat-messages" class="chat-messages">
           <div class="msg-row msg-row-ai">
             <img class="msg-avatar" src="./teacher-rabbit.png" alt="ウサタ" onerror="handleImageError(this)">
-            <div class="msg msg-ai">ようこそ！鳥取砂丘の星空へ！気になる星の名前や、知りたいことがあれば何でも聞いてね！✨</div>
+            <div class="msg msg-ai">ようこそ！鳥取砂丘の星空へ！気になる星の名前や、惑星・月について知りたいことがあれば何でも聞いてね！✨</div>
           </div>
         </div>
       </div>
 
       <div class="chat-input-area">
-        <input type="text" id="chat-input" class="chat-input" placeholder="例：オリオン座ってどんな星座？ / ベガを詳しく" onkeypress="handleKeyPress(event)">
+        <input type="text" id="chat-input" class="chat-input" placeholder="例：オリオン座ってどんな星座？ / 木星を詳しく" onkeypress="handleKeyPress(event)">
         <button id="chat-send-btn" class="chat-send-btn" onclick="sendChatMessage()">送信</button>
       </div>
     </div>
@@ -927,16 +970,17 @@
     <div id="search-sheet" class="glass-card search-sheet">
       <div class="drag-handle" onclick="closeSearchSheet()"></div>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <span style="font-weight:700; font-size:14px; color:var(--neon-glow);">🔍 星・星座を探す（全76天体）</span>
+        <span style="font-weight:700; font-size:14px; color:var(--neon-glow);">🔍 星・星座・惑星を探す（全81天体）</span>
         <span style="font-size:11px; color:var(--text-sub); cursor:pointer;" onclick="closeSearchSheet()">閉じる</span>
       </div>
 
       <div class="search-input-box">
-        <input type="text" id="star-search-input" placeholder="星や星座の名前で検索..." oninput="filterStarList()">
+        <input type="text" id="star-search-input" placeholder="星・星座・惑星の名前で検索..." oninput="filterStarList()">
       </div>
 
       <div class="filter-tags">
         <button class="tag active" onclick="setFilterTag(this, 'all')">すべて</button>
+        <button class="tag" onclick="setFilterTag(this, 'planet')">惑星・月</button>
         <button class="tag" onclick="setFilterTag(this, '1st')">1等星</button>
         <button class="tag" onclick="setFilterTag(this, 'constellation')">星座</button>
       </div>
@@ -981,6 +1025,17 @@
 
         <div class="setting-item">
           <div>
+            <div class="setting-label">時間帯ライティング（昼・夕方・夜）</div>
+            <div class="setting-desc">時刻に応じて空の明るさと星の透明度をリアルに再現</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-daylight-sim" checked onchange="toggleDaylightSim(this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div>
             <div class="setting-label">プラネタリウム枠（ガイド）</div>
             <div class="setting-desc">画面中央の円枠や星名自動キャッチを表示</div>
           </div>
@@ -1003,6 +1058,17 @@
 
         <div class="setting-item">
           <div>
+            <div class="setting-label">3D星座名ラベル</div>
+            <div class="setting-desc">夜空に浮かぶ星座の名前ラベルを表示</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-const-labels" checked onchange="toggleConstellationLabels(this.checked)">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-item">
+          <div>
             <div class="setting-label">星空の微動自転</div>
             <div class="setting-desc">時間の経過に合わせて星空を自動回転</div>
           </div>
@@ -1014,7 +1080,7 @@
 
         <div class="setting-item" style="flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 10px;">
           <div class="setting-label" style="color: var(--neon-glow);">アプリ情報</div>
-          <div class="setting-desc">Tottori Star Pocket v67.0.0</div>
+          <div class="setting-desc">Tottori Star Pocket v68.0.0</div>
           <div class="setting-desc">Powered by Gemini 3.8 Flash & Three.js</div>
         </div>
       </div>
@@ -1079,8 +1145,96 @@
       return 'default';
     }
 
-    // 各主要天体の 赤緯(Declination: deg) と 赤経(Right Ascension: deg) - 全76天体
+    // 太陽系惑星＆月の簡易天体位置計算（RA/Dec）
+    function getSolarSystemCoordinates(id, dateObj) {
+      const jd = dateObj.getTime() / 86400000 + 2440587.5;
+      const d = jd - 2451543.5; // 2000 Jan 0.0
+      const rad = Math.PI / 180;
+      const deg = 180 / Math.PI;
+      const ecl = (23.4393 - 3.563e-7 * d) * rad;
+
+      if (id === 'moon') {
+        const N = (125.1228 - 0.0529538083 * d) * rad;
+        const i = 5.1454 * rad;
+        const w = (318.0634 + 0.1643573223 * d) * rad;
+        const a = 60.2666;
+        const e = 0.054900;
+        const M = ((115.3654 + 13.0649929509 * d) % 360) * rad;
+        const E = M + e * Math.sin(M) * (1.0 + e * Math.cos(M));
+        const xv = a * (Math.cos(E) - e);
+        const yv = a * (Math.sqrt(1.0 - e * e) * Math.sin(E));
+        const v = Math.atan2(yv, xv);
+        const r = Math.sqrt(xv * xv + yv * yv);
+        const xh = r * (Math.cos(N) * Math.cos(v + w) - Math.sin(N) * Math.sin(v + w) * Math.cos(i));
+        const yh = r * (Math.sin(N) * Math.cos(v + w) + Math.cos(N) * Math.sin(v + w) * Math.cos(i));
+        const zh = r * (Math.sin(v + w) * Math.sin(i));
+        const xe = xh;
+        const ye = yh * Math.cos(ecl) - zh * Math.sin(ecl);
+        const ze = yh * Math.sin(ecl) + zh * Math.cos(ecl);
+        const ra = ((Math.atan2(ye, xe) * deg) + 360) % 360;
+        const dec = Math.atan2(ze, Math.sqrt(xe * xe + ye * ye)) * deg;
+        return { ra, dec };
+      }
+
+      // 地球の地心座標計算用（太陽座標の反転）
+      const ws = (282.9404 + 4.70935e-5 * d) * rad;
+      const es = 0.016709 - 1.151e-9 * d;
+      const Ms = ((356.0470 + 0.9856002585 * d) % 360) * rad;
+      const Es = Ms + es * Math.sin(Ms) * (1.0 + es * Math.cos(Ms));
+      const xvs = Math.cos(Es) - es;
+      const yvs = Math.sqrt(1.0 - es * es) * Math.sin(Es);
+      const vs = Math.atan2(yvs, xvs);
+      const rs = Math.sqrt(xvs * xvs + yvs * yvs);
+      const lonsun = vs + ws;
+      const xs = rs * Math.cos(lonsun);
+      const ys = rs * Math.sin(lonsun);
+
+      const elements = {
+        venus:   { N: 76.6799 + 2.46590e-5 * d, i: 3.3946, w: 54.8910 + 1.38374e-5 * d, a: 0.723330, e: 0.006773, M: 48.0052 + 1.6021302244 * d },
+        mars:    { N: 49.5574 + 2.11081e-5 * d, i: 1.8497, w: 286.5016 + 2.92961e-5 * d, a: 1.523688, e: 0.093405, M: 18.6021 + 0.5240207766 * d },
+        jupiter: { N: 100.4542 + 2.76854e-5 * d, i: 1.3030, w: 273.8777 + 1.64505e-5 * d, a: 5.20256, e: 0.048498, M: 19.8950 + 0.0830853001 * d },
+        saturn:  { N: 113.6634 + 2.38980e-5 * d, i: 2.4886, w: 339.3939 + 2.97661e-5 * d, a: 9.55475, e: 0.055546, M: 316.9670 + 0.0334442282 * d }
+      };
+
+      const el = elements[id];
+      if (!el) return { ra: 0, dec: 0 };
+
+      const N = el.N * rad, i = el.i * rad, w = el.w * rad, a = el.a, e = el.e;
+      const M = ((el.M % 360 + 360) % 360) * rad;
+      let E = M + e * Math.sin(M) * (1.0 + e * Math.cos(M));
+      E = E - (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+
+      const xv = a * (Math.cos(E) - e);
+      const yv = a * (Math.sqrt(1.0 - e * e) * Math.sin(E));
+      const v = Math.atan2(yv, xv);
+      const r = Math.sqrt(xv * xv + yv * yv);
+
+      const xh = r * (Math.cos(N) * Math.cos(v + w) - Math.sin(N) * Math.sin(v + w) * Math.cos(i));
+      const yh = r * (Math.sin(N) * Math.cos(v + w) + Math.cos(N) * Math.sin(v + w) * Math.cos(i));
+      const zh = r * (Math.sin(v + w) * Math.sin(i));
+
+      const xg = xh + xs;
+      const yg = yh + ys;
+      const zg = zh;
+
+      const xe = xg;
+      const ye = yg * Math.cos(ecl) - zg * Math.sin(ecl);
+      const ze = yg * Math.sin(ecl) + zg * Math.cos(ecl);
+
+      const ra = ((Math.atan2(ye, xe) * deg) + 360) % 360;
+      const dec = Math.atan2(ze, Math.sqrt(xe * xe + ye * ye)) * deg;
+      return { ra, dec };
+    }
+
+    // 全81天体（惑星・月 5天体 + 恒星 76天体）
     const starDatabase = [
+      // --- 太陽系の惑星＆月 ---
+      { id: "moon", name: "月 (Moon)", category: "planet", type: "衛星 / 約38万km", desc: "地球唯一の自然衛星。満ち欠けしながら夜空で最も明るく輝きます。", colorHex: "#fef9c3", ra: 0, dec: 0, isSolarSystem: true },
+      { id: "venus", name: "金星 (ヴィーナス)", category: "planet", type: "惑星 / 宵の明星・明けの明星", desc: "太陽と月に次いで夜空で最も明るく輝く惑星。分厚い二酸化炭素の大気が太陽光を強く反射します。", colorHex: "#fef08a", ra: 0, dec: 0, isSolarSystem: true },
+      { id: "jupiter", name: "木星 (ジュピター)", category: "planet", type: "巨大ガス惑星 / 太陽系最大", desc: "太陽系最大の惑星。双眼鏡でも4つのガリレオ衛星が並んでいる様子を観察できます。", colorHex: "#fde68a", ra: 0, dec: 0, isSolarSystem: true },
+      { id: "mars", name: "火星 (マーズ)", category: "planet", type: "赤色惑星 / 地球の外側", desc: "酸化鉄（赤さび）を多く含む地表のため、夜空で赤く力強く輝く惑星です。", colorHex: "#fb7185", ra: 0, dec: 0, isSolarSystem: true },
+      { id: "saturn", name: "土星 (サターン)", category: "planet", type: "巨大ガス惑星 / 美しい環", desc: "氷と岩石の粒でできた壮大な環を持つ惑星。落ち着いた黄金色に輝きます。", colorHex: "#fcd34d", ra: 0, dec: 0, isSolarSystem: true },
+
       // --- 夏の大三角 ＆ はくちょう座 ---
       { id: "vega", name: "織姫星 (ベガ)", category: "1st", type: "1等星 / 約25光年", desc: "こと座の1等星。夏の大三角を形成する最も青白く輝く星です。", colorHex: "#a5f3fc", ra: 279.23, dec: 38.78 },
       { id: "altair", name: "彦星 (アルタイル)", category: "1st", type: "1等星 / 約17光年", desc: "わし座の1等星。織姫星と天の川を挟んで輝いています。", colorHex: "#ffffff", ra: 297.70, dec: 8.87 },
@@ -1184,6 +1338,8 @@
     let minPitch = -5;
     let maxPitch = 85;
     let gyroSensitivityLevel = 3;
+    let isDaylightSimEnabled = true;
+    let isConstLabelsEnabled = true;
 
     function updateGyroSensitivity(val) {
       gyroSensitivityLevel = parseFloat(val);
@@ -1205,17 +1361,123 @@
     const starrySkyGroup = new THREE.Group();
     scene.add(starrySkyGroup);
 
+    // 1. スカイドーム（時間帯で空の色が変化）
     const skyDomeGeo = new THREE.SphereGeometry(900, 32, 16);
     const skyDomeMat = new THREE.MeshBasicMaterial({ color: 0x040a17, side: THREE.BackSide });
-    scene.add(new THREE.Mesh(skyDomeGeo, skyDomeMat));
+    const skyDomeMesh = new THREE.Mesh(skyDomeGeo, skyDomeMat);
+    scene.add(skyDomeMesh);
 
-    function createGlowStarTexture(colorHex = "#ffffff", isFirstMagnitude = true) {
+    // 2. ★ 3D地面ドーム（砂丘リアルモード時に地平線より下の星空を物理的に遮蔽） ★
+    const groundDomeGeo = new THREE.SphereGeometry(850, 32, 16, 0, Math.PI * 2, Math.PI * 0.495, Math.PI * 0.505);
+    const groundDomeMat = new THREE.MeshBasicMaterial({ color: 0x030712, side: THREE.BackSide });
+    const groundDomeMesh = new THREE.Mesh(groundDomeGeo, groundDomeMat);
+    scene.add(groundDomeMesh);
+
+    function createTextSprite(text, options = {}) {
+      const {
+        fontSize = 26,
+        color = 'rgba(186, 230, 253, 0.78)',
+        bgColor = null,
+        borderColor = null,
+        paddingX = 16,
+        paddingY = 8,
+        scaleFactor = 0.25
+      } = options;
+
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const fontStr = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+      ctx.font = fontStr;
+      const metrics = ctx.measureText(text);
+      const w = Math.ceil(metrics.width + paddingX * 2);
+      const h = Math.ceil(fontSize + paddingY * 2);
+
+      canvas.width = w;
+      canvas.height = h;
+
+      if (bgColor) {
+        ctx.fillStyle = bgColor;
+        ctx.beginPath();
+        ctx.roundRect(1, 1, w - 2, h - 2, h / 2);
+        ctx.fill();
+      }
+      if (borderColor) {
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(1, 1, w - 2, h - 2, h / 2);
+        ctx.stroke();
+      }
+
+      ctx.font = fontStr;
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+      ctx.shadowBlur = 6;
+      ctx.fillText(text, w / 2, h / 2 + 1);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(w * scaleFactor, h * scaleFactor, 1);
+      return sprite;
+    }
+
+    // 3. ★ 地平線の方位マーカー（N / E / S / W）を3D空間に配置 ★
+    const compassMarkersGroup = new THREE.Group();
+    scene.add(compassMarkersGroup);
+    const compassDirs = [
+      { label: "N 北", azDeg: 0, color: "#fbbf24" },
+      { label: "E 東", azDeg: 90, color: "#38bdf8" },
+      { label: "S 南", azDeg: 180, color: "#38bdf8" },
+      { label: "W 西", azDeg: 270, color: "#38bdf8" }
+    ];
+    compassDirs.forEach(d => {
+      const sp = createTextSprite(d.label, {
+        fontSize: 28,
+        color: d.color,
+        bgColor: 'rgba(6, 18, 41, 0.72)',
+        borderColor: d.color,
+        paddingX: 18,
+        paddingY: 8,
+        scaleFactor: 0.24
+      });
+      const azRad = d.azDeg * Math.PI / 180;
+      const altRad = 2.5 * Math.PI / 180; // 地平線のすぐ上に配置
+      const r = 420;
+      sp.position.set(
+        r * Math.cos(altRad) * Math.sin(azRad),
+        r * Math.sin(altRad),
+        -r * Math.cos(altRad) * Math.cos(azRad)
+      );
+      compassMarkersGroup.add(sp);
+    });
+
+    function createGlowStarTexture(colorHex = "#ffffff", isBright = true, isMoon = false) {
       const canvas = document.createElement('canvas');
       canvas.width = 256; canvas.height = 256;
       const ctx = canvas.getContext('2d');
       const cx = 128, cy = 128;
 
-      const auraRadius = isFirstMagnitude ? 80 : 45;
+      if (isMoon) {
+        const moonGlow = ctx.createRadialGradient(cx, cy, 20, cx, cy, 110);
+        moonGlow.addColorStop(0, "rgba(254, 249, 195, 0.9)");
+        moonGlow.addColorStop(0.4, "rgba(253, 224, 71, 0.25)");
+        moonGlow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = moonGlow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 110, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#fef9c3";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+        ctx.fill();
+        return new THREE.CanvasTexture(canvas);
+      }
+
+      const auraRadius = isBright ? 80 : 45;
       const auraGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, auraRadius);
       auraGrad.addColorStop(0, colorHex);
       auraGrad.addColorStop(0.25, colorHex);
@@ -1226,8 +1488,8 @@
       ctx.arc(cx, cy, auraRadius, 0, Math.PI * 2);
       ctx.fill();
 
-      const spikeLen = isFirstMagnitude ? 85 : 42;
-      const spikeWidth = isFirstMagnitude ? 3.2 : 2.0;
+      const spikeLen = isBright ? 85 : 42;
+      const spikeWidth = isBright ? 3.2 : 2.0;
 
       ctx.save();
       ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
@@ -1248,7 +1510,7 @@
       ctx.fill();
       ctx.restore();
 
-      const coreRadius = isFirstMagnitude ? 18 : 11;
+      const coreRadius = isBright ? 18 : 11;
       const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreRadius);
       coreGrad.addColorStop(0, '#ffffff');
       coreGrad.addColorStop(0.5, '#ffffff');
@@ -1303,8 +1565,9 @@
       const milkyWayPoints = new THREE.Points(geo, mat);
       milkyWayPoints.rotation.z = Math.PI / 4;
       starrySkyGroup.add(milkyWayPoints);
+      return mat;
     }
-    createMilkyWay();
+    const milkyWayMat = createMilkyWay();
 
     const bgGeo = new THREE.BufferGeometry();
     const bgPos = new Float32Array(6500 * 3);
@@ -1348,12 +1611,17 @@
     const starSpriteMap = {};
 
     starDatabase.forEach((s) => {
-      const isFirstMag = (s.category === '1st');
-      const customTex = createGlowStarTexture(s.colorHex || "#ffffff", isFirstMag);
-      const mat = new THREE.SpriteMaterial({ map: customTex, transparent: true, blending: THREE.AdditiveBlending });
+      const isBright = (s.category === '1st' || s.category === 'planet');
+      const isMoon = (s.id === 'moon');
+      const customTex = createGlowStarTexture(s.colorHex || "#ffffff", isBright, isMoon);
+      const mat = new THREE.SpriteMaterial({
+        map: customTex,
+        transparent: true,
+        blending: isMoon ? THREE.NormalBlending : THREE.AdditiveBlending
+      });
       const sp = new THREE.Sprite(mat);
 
-      const baseScale = isFirstMag ? 46 : 30;
+      const baseScale = isMoon ? 54 : (isBright ? 46 : 30);
       sp.scale.set(baseScale, baseScale, 1);
       sp.userData = { ...s, baseScale: baseScale, twinkleSpeed: 1.5 + Math.random() * 2.5, twinklePhase: Math.random() * Math.PI * 2, isVisibleOnSky: true };
       starrySkyGroup.add(sp);
@@ -1390,7 +1658,6 @@
       ["vindemiatrix", "porrima", "spica"]
     ];
 
-    // 2点間の線分ペア一覧を作成（両端の星が地平線より上にある区間のみ描画するため）
     const constellationSegments = [];
     constellationLinesData.forEach(idList => {
       for (let i = 0; i < idList.length - 1; i++) {
@@ -1404,6 +1671,43 @@
     const lineSegmentsMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.5 });
     const constellationLineSegments = new THREE.LineSegments(lineSegmentsGeo, lineSegmentsMat);
     lineGroup.add(constellationLineSegments);
+
+    // 4. ★ 3D星座名ラベル（空に直接うっすら浮かべる） ★
+    const constellationLabelsGroup = new THREE.Group();
+    starrySkyGroup.add(constellationLabelsGroup);
+
+    const constellationCentersDef = [
+      { name: "オリオン座", starIds: ["betelgeuse", "bellatrix", "rigel", "saiph"] },
+      { name: "カシオペヤ座", starIds: ["caph", "schedar", "gamma_cas", "ksora", "segin"] },
+      { name: "北斗七星 (おおぐま座)", starIds: ["dubhe", "merak", "phecda", "megrez", "alioth", "mizar", "alkaid"] },
+      { name: "こぐま座", starIds: ["polaris"] },
+      { name: "はくちょう座", starIds: ["deneb", "sadr", "albireo"] },
+      { name: "こと座", starIds: ["vega"] },
+      { name: "わし座", starIds: ["altair"] },
+      { name: "さそり座", starIds: ["antares", "graffias", "shaula"] },
+      { name: "しし座", starIds: ["regulus", "denebola", "algieba"] },
+      { name: "うしかい座", starIds: ["arcturus", "izar"] },
+      { name: "おとめ座", starIds: ["spica", "porrima"] },
+      { name: "ペガスス座", starIds: ["markab", "scheat", "alpheratz", "algenib"] },
+      { name: "アンドロメダ座", starIds: ["mirach", "almach"] },
+      { name: "ペルセウス座", starIds: ["mirfak", "algol"] },
+      { name: "おおいぬ座", starIds: ["sirius", "wezen", "adhara"] },
+      { name: "こいぬ座", starIds: ["procyon", "gomeisa"] },
+      { name: "おうし座", starIds: ["aldebaran", "elnath", "alcyone"] },
+      { name: "ふたご座", starIds: ["castor", "pollux", "alhena"] },
+      { name: "ぎょしゃ座", starIds: ["capella", "menkalinan", "hassaleh"] }
+    ];
+
+    const constellationLabelSprites = constellationCentersDef.map(c => {
+      const sp = createTextSprite(c.name, {
+        fontSize: 22,
+        color: 'rgba(186, 230, 253, 0.72)',
+        scaleFactor: 0.23
+      });
+      sp.userData = { starIds: c.starIds };
+      constellationLabelsGroup.add(sp);
+      return sp;
+    });
 
     /* 恒星天球座標（RA/Dec）から現地緯度経度・現在時刻に基づく地平3D座標（Alt/Az）への厳密変換関数 */
     function calculateHorizontalPosition(raDeg, decDeg, latDeg, lonDeg, dateObj, radius = 400) {
@@ -1450,10 +1754,46 @@
       const now = new Date();
       if (timeMode === 'live') return now;
       const target = new Date(now);
-      if (timeMode === 'tonight_20') { target.setHours(20, 0, 0, 0); }
+      if (timeMode === 'sunset_1730') { target.setHours(17, 30, 0, 0); }
+      else if (timeMode === 'tonight_20') { target.setHours(20, 0, 0, 0); }
       else if (timeMode === 'tonight_22') { target.setHours(22, 0, 0, 0); }
       else if (timeMode === 'midnight_02') { target.setDate(target.getDate() + 1); target.setHours(2, 0, 0, 0); }
       return target;
+    }
+
+    let skyBrightnessFactor = 1.0; // 1.0 = 完全な夜, 0.08 = 昼間
+
+    // 5. ★ 時間帯ライティング更新関数（昼・マジックアワー・夜） ★
+    function updateSkyLighting(dateObj) {
+      const hintBanner = document.getElementById('daytime-hint-banner');
+      if (!isDaylightSimEnabled) {
+        skyDomeMat.color.setHex(0x040a17);
+        skyBrightnessFactor = 1.0;
+        if (hintBanner) hintBanner.classList.remove('visible');
+        return;
+      }
+
+      const h = dateObj.getHours() + dateObj.getMinutes() / 60;
+
+      if (h >= 6.5 && h < 16.5) {
+        // 昼間（青空）
+        skyDomeMat.color.setHex(0x1e40af);
+        skyBrightnessFactor = 0.08;
+        if (hintBanner) hintBanner.classList.add('visible');
+      } else if ((h >= 16.5 && h < 18.5) || (h >= 4.5 && h < 6.5)) {
+        // マジックアワー（夕暮れ・夜明け）
+        skyDomeMat.color.setHex(0x1e1b4b);
+        skyBrightnessFactor = 0.48;
+        if (hintBanner) hintBanner.classList.remove('visible');
+      } else {
+        // 夜間（満天の星空）
+        skyDomeMat.color.setHex(0x040a17);
+        skyBrightnessFactor = 1.0;
+        if (hintBanner) hintBanner.classList.remove('visible');
+      }
+
+      milkyWayMat.opacity = 0.35 * skyBrightnessFactor;
+      lineSegmentsMat.opacity = 0.5 * Math.max(0.15, skyBrightnessFactor);
     }
 
     function updateRealtimeSkyPosition() {
@@ -1471,8 +1811,15 @@
         headerElem.innerText = `${year}/${month}/${date} ${hours}:${minutes}:${seconds}${modeLabel}`;
       }
 
-      /* 各星の3D座標を現在地・現在時刻に合わせて高精度再計算 */
+      updateSkyLighting(now);
+
+      /* 各星・惑星の3D座標を現在地・現在時刻に合わせて高精度再計算 */
       starSprites.forEach(sp => {
+        if (sp.userData.isSolarSystem) {
+          const solarCoords = getSolarSystemCoordinates(sp.userData.id, now);
+          sp.userData.ra = solarCoords.ra;
+          sp.userData.dec = solarCoords.dec;
+        }
         const pos = calculateHorizontalPosition(sp.userData.ra, sp.userData.dec, currentLat, currentLon, now, 400);
         sp.position.copy(pos);
 
@@ -1494,12 +1841,37 @@
           attr.setXYZ(baseIdx, spA.position.x, spA.position.y, spA.position.z);
           attr.setXYZ(baseIdx + 1, spB.position.x, spB.position.y, spB.position.z);
         } else {
-          // 片方でも地平線の下に沈んでいる場合は線を非表示にする
           attr.setXYZ(baseIdx, 0, 0, 0);
           attr.setXYZ(baseIdx + 1, 0, 0, 0);
         }
       }
       attr.needsUpdate = true;
+
+      /* 3D星座名ラベルの位置更新 */
+      constellationLabelSprites.forEach(labelSp => {
+        if (!isConstLabelsEnabled) {
+          labelSp.visible = false;
+          return;
+        }
+        const center = new THREE.Vector3();
+        let count = 0;
+        labelSp.userData.starIds.forEach(id => {
+          const sp = starSpriteMap[id];
+          if (sp && sp.visible) {
+            center.add(sp.position);
+            count++;
+          }
+        });
+        if (count > 0) {
+          center.divideScalar(count);
+          center.y -= 14; // 星の少し下にラベルを表示
+          labelSp.position.copy(center);
+          labelSp.visible = (minPitch < -10) ? true : (center.y > 0);
+          labelSp.material.opacity = Math.max(0.15, skyBrightnessFactor) * 0.85;
+        } else {
+          labelSp.visible = false;
+        }
+      });
 
       if (document.getElementById('search-sheet')?.classList.contains('active')) {
         renderStarList();
@@ -1603,7 +1975,16 @@
     function setCustomTime(mode) {
       timeMode = mode;
       document.querySelectorAll('.time-opt-btn').forEach(btn => btn.classList.remove('active'));
-      if(window.event && window.event.target) window.event.target.classList.add('active');
+      const btnMap = {
+        'live': 'time-opt-live',
+        'sunset_1730': 'time-opt-sunset',
+        'tonight_20': 'time-opt-20',
+        'tonight_22': 'time-opt-22',
+        'midnight_02': 'time-opt-02'
+      };
+      const targetBtn = document.getElementById(btnMap[mode]);
+      if (targetBtn) targetBtn.classList.add('active');
+
       document.getElementById('time-modal').style.display = 'none';
       updateRealtimeSkyPosition();
     }
@@ -1622,11 +2003,15 @@
       if (mode === 'dune') {
         minPitch = -5;
         maxPitch = 85;
+        groundDomeMesh.visible = true;
+        compassMarkersGroup.visible = true;
         if (duneElem && currentLocationMode === 'dune') duneElem.classList.remove('is-hidden');
         document.getElementById('mode-dune').classList.add('active');
       } else {
         minPitch = -89;
         maxPitch = 89;
+        groundDomeMesh.visible = false;
+        compassMarkersGroup.visible = false;
         if (duneElem) duneElem.classList.add('is-hidden');
         document.getElementById('mode-free').classList.add('active');
       }
@@ -1761,8 +2146,9 @@
     window.addEventListener('touchmove', onPointerMove, {passive:true});
     window.addEventListener('touchend', onPointerEnd);
 
-    // 各星IDに対応する星座名マップ
+    // 各星IDに対応する星座・種別名マップ
     const starConstellationMap = {
+      moon: "太陽系・衛星", venus: "太陽系・惑星", jupiter: "太陽系・惑星", mars: "太陽系・惑星", saturn: "太陽系・惑星",
       vega: "こと座", altair: "わし座",
       deneb: "はくちょう座", sadr: "はくちょう座", albireo: "はくちょう座", gienah_cyg: "はくちょう座",
       antares: "さそり座", graffias: "さそり座", dschubba: "さそり座", wei: "さそり座", sargas: "さそり座", shaula: "さそり座",
@@ -1816,7 +2202,6 @@
         tempVec.copy(sp.position);
         tempVec.project(camera);
 
-        // カメラの後ろ側にある星は除外
         if (tempVec.z >= 1) return;
 
         const screenX = (tempVec.x * 0.5 + 0.5) * window.innerWidth;
@@ -1849,7 +2234,7 @@
       requestAnimationFrame(animate);
       const elapsedTime = clock.getElapsedTime();
 
-      bgMat.opacity = 0.85 + Math.cos(elapsedTime * 2.1) * 0.08;
+      bgMat.opacity = (0.85 + Math.cos(elapsedTime * 2.1) * 0.08) * skyBrightnessFactor;
 
       starSprites.forEach(sp => {
         if (!sp.visible) return;
@@ -1861,7 +2246,11 @@
         const heightRatio = Math.max(0, Math.min(1, (sp.position.y + 5) / 250));
         const fogFactor = 0.45 + heightRatio * 0.55;
 
-        sp.material.opacity = (0.88 + pulse * 0.12) * fogFactor;
+        // 昼間でも月・惑星・1等星はうっすら見えるように調整
+        const minDayVisibility = (u.category === 'planet' || u.category === '1st') ? 0.28 : 0.06;
+        const effectiveSkyFactor = Math.max(minDayVisibility, skyBrightnessFactor);
+
+        sp.material.opacity = (0.88 + pulse * 0.12) * fogFactor * effectiveSkyFactor;
       });
 
       if (isGyroActive) {
@@ -1955,6 +2344,11 @@
       else if (tab === 'obs') { closeAllSheets(); document.getElementById('nav-obs').classList.add('active'); }
     }
 
+    function toggleDaylightSim(enabled) {
+      isDaylightSimEnabled = enabled;
+      updateRealtimeSkyPosition();
+    }
+
     function toggleGridLines(enabled) {
       const grid = document.getElementById('planetarium-grid');
       if (enabled) grid.classList.remove('is-hidden');
@@ -1962,6 +2356,10 @@
     }
 
     function toggleConstellationLines(enabled) { lineGroup.visible = enabled; }
+    function toggleConstellationLabels(enabled) {
+      isConstLabelsEnabled = enabled;
+      updateRealtimeSkyPosition();
+    }
     function toggleAutoRotate(enabled) { isAutoRotate = enabled; }
 
     function renderStarList() {
@@ -2036,7 +2434,7 @@
         const worldPos = sprite.position;
         const r = Math.sqrt(worldPos.x * worldPos.x + worldPos.y * worldPos.y + worldPos.z * worldPos.z);
         viewLat = Math.max(minPitch, Math.min(maxPitch, THREE.MathUtils.radToDeg(Math.asin(worldPos.y / r))));
-        viewLon = THREE.MathUtils.radToDeg(Math.atan2(worldPos.z, worldPos.x));
+        viewLon = THREE.MathUtils.radToDeg(Math.atan2(-worldPos.x, -worldPos.z));
 
         const euler = new THREE.Euler(THREE.MathUtils.degToRad(viewLat), THREE.MathUtils.degToRad(viewLon), 0, 'YXZ');
         targetQuaternion.setFromEuler(euler);
