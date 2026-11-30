@@ -1014,7 +1014,7 @@
 
         <div class="setting-item" style="flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 10px;">
           <div class="setting-label" style="color: var(--neon-glow);">アプリ情報</div>
-          <div class="setting-desc">Tottori Star Pocket v66.0.0</div>
+          <div class="setting-desc">Tottori Star Pocket v67.0.0</div>
           <div class="setting-desc">Powered by Gemini 3.8 Flash & Three.js</div>
         </div>
       </div>
@@ -1390,17 +1390,20 @@
       ["vindemiatrix", "porrima", "spica"]
     ];
 
-    const constellationLineObjects = [];
+    // 2点間の線分ペア一覧を作成（両端の星が地平線より上にある区間のみ描画するため）
+    const constellationSegments = [];
     constellationLinesData.forEach(idList => {
-      const geo = new THREE.BufferGeometry();
-      const positions = new Float32Array(idList.length * 3);
-      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      const mat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.5 });
-      const line = new THREE.Line(geo, mat);
-      line.userData = { idList };
-      lineGroup.add(line);
-      constellationLineObjects.push(line);
+      for (let i = 0; i < idList.length - 1; i++) {
+        constellationSegments.push([idList[i], idList[i + 1]]);
+      }
     });
+
+    const lineSegmentsGeo = new THREE.BufferGeometry();
+    const lineSegmentsPositions = new Float32Array(constellationSegments.length * 2 * 3);
+    lineSegmentsGeo.setAttribute('position', new THREE.BufferAttribute(lineSegmentsPositions, 3));
+    const lineSegmentsMat = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.5 });
+    const constellationLineSegments = new THREE.LineSegments(lineSegmentsGeo, lineSegmentsMat);
+    lineGroup.add(constellationLineSegments);
 
     /* 恒星天球座標（RA/Dec）から現地緯度経度・現在時刻に基づく地平3D座標（Alt/Az）への厳密変換関数 */
     function calculateHorizontalPosition(raDeg, decDeg, latDeg, lonDeg, dateObj, radius = 400) {
@@ -1473,23 +1476,30 @@
         const pos = calculateHorizontalPosition(sp.userData.ra, sp.userData.dec, currentLat, currentLon, now, 400);
         sp.position.copy(pos);
 
-        const isAboveHorizon = (minPitch < -10) ? true : (pos.y > -20);
+        // 砂丘リアルモード時は地平線（y > -5）より上の星のみ表示
+        const isAboveHorizon = (minPitch < -10) ? true : (pos.y > -5);
         sp.userData.isVisibleOnSky = isAboveHorizon;
         sp.visible = isAboveHorizon;
       });
 
-      /* 星座結び線の座標リアルタイム更新 */
-      constellationLineObjects.forEach(line => {
-        const idList = line.userData.idList;
-        const attr = line.geometry.attributes.position;
-        for (let i = 0; i < idList.length; i++) {
-          const sp = starSpriteMap[idList[i]];
-          if (sp) {
-            attr.setXYZ(i, sp.position.x, sp.position.y, sp.position.z);
-          }
+      /* 星座結び線の座標リアルタイム更新（両端の星がどちらも地平線の上に見えている区間のみ描画） */
+      const attr = constellationLineSegments.geometry.attributes.position;
+      for (let i = 0; i < constellationSegments.length; i++) {
+        const [idA, idB] = constellationSegments[i];
+        const spA = starSpriteMap[idA];
+        const spB = starSpriteMap[idB];
+        const baseIdx = i * 2;
+
+        if (spA && spB && spA.visible && spB.visible) {
+          attr.setXYZ(baseIdx, spA.position.x, spA.position.y, spA.position.z);
+          attr.setXYZ(baseIdx + 1, spB.position.x, spB.position.y, spB.position.z);
+        } else {
+          // 片方でも地平線の下に沈んでいる場合は線を非表示にする
+          attr.setXYZ(baseIdx, 0, 0, 0);
+          attr.setXYZ(baseIdx + 1, 0, 0, 0);
         }
-        attr.needsUpdate = true;
-      });
+      }
+      attr.needsUpdate = true;
 
       if (document.getElementById('search-sheet')?.classList.contains('active')) {
         renderStarList();
@@ -1848,7 +1858,7 @@
         const currentScale = u.baseScale * (1 + pulse * 0.12);
         sp.scale.set(currentScale, currentScale, 1);
 
-        const heightRatio = Math.max(0, Math.min(1, (sp.position.y + 20) / 250));
+        const heightRatio = Math.max(0, Math.min(1, (sp.position.y + 5) / 250));
         const fogFactor = 0.45 + heightRatio * 0.55;
 
         sp.material.opacity = (0.88 + pulse * 0.12) * fogFactor;
