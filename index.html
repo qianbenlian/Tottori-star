@@ -1005,8 +1005,8 @@
 
         <div class="setting-item">
           <div>
-            <div class="setting-label">3D星座名ラベル</div>
-            <div class="setting-desc">夜空に浮かぶ星座の名前ラベルを表示</div>
+            <div class="setting-label">3D星座・惑星名ラベル</div>
+            <div class="setting-desc">夜空に浮かぶ星座と惑星の名前ラベルを表示</div>
           </div>
           <label class="switch">
             <input type="checkbox" id="toggle-const-labels" checked onchange="toggleConstellationLabels(this.checked)">
@@ -1027,7 +1027,7 @@
 
         <div class="setting-item" style="flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 10px;">
           <div class="setting-label" style="color: var(--neon-glow);">アプリ情報</div>
-          <div class="setting-desc">Tottori Star Pocket v69.0.0</div>
+          <div class="setting-desc">Tottori Star Pocket v70.0.0</div>
           <div class="setting-desc">Powered by Gemini 3.8 Flash & Three.js</div>
         </div>
       </div>
@@ -1095,7 +1095,7 @@
     // 太陽系惑星＆月の簡易天体位置計算（RA/Dec）
     function getSolarSystemCoordinates(id, dateObj) {
       const jd = dateObj.getTime() / 86400000 + 2440587.5;
-      const d = jd - 2451543.5; // 2000 Jan 0.0
+      const d = jd - 2451543.5;
       const rad = Math.PI / 180;
       const deg = 180 / Math.PI;
       const ecl = (23.4393 - 3.563e-7 * d) * rad;
@@ -1175,11 +1175,11 @@
     // 全81天体（惑星・月 5天体 + 恒星 76天体）
     const starDatabase = [
       // --- 太陽系の惑星＆月 ---
-      { id: "moon", name: "月 (Moon)", category: "planet", type: "衛星 / 約38万km", desc: "地球唯一の自然衛星。満ち欠けしながら夜空で最も明るく輝きます。", colorHex: "#fef9c3", ra: 0, dec: 0, isSolarSystem: true },
-      { id: "venus", name: "金星 (ヴィーナス)", category: "planet", type: "惑星 / 宵の明星・明けの明星", desc: "太陽と月に次いで夜空で最も明るく輝く惑星。分厚い二酸化炭素の大気が太陽光を強く反射します。", colorHex: "#fef08a", ra: 0, dec: 0, isSolarSystem: true },
-      { id: "jupiter", name: "木星 (ジュピター)", category: "planet", type: "巨大ガス惑星 / 太陽系最大", desc: "太陽系最大の惑星。双眼鏡でも4つのガリレオ衛星が並んでいる様子を観察できます。", colorHex: "#fde68a", ra: 0, dec: 0, isSolarSystem: true },
-      { id: "mars", name: "火星 (マーズ)", category: "planet", type: "赤色惑星 / 地球の外側", desc: "酸化鉄（赤さび）を多く含む地表のため、夜空で赤く力強く輝く惑星です。", colorHex: "#fb7185", ra: 0, dec: 0, isSolarSystem: true },
-      { id: "saturn", name: "土星 (サターン)", category: "planet", type: "巨大ガス惑星 / 美しい環", desc: "氷と岩石の粒でできた壮大な環を持つ惑星。落ち着いた黄金色に輝きます。", colorHex: "#fcd34d", ra: 0, dec: 0, isSolarSystem: true },
+      { id: "moon", shortName: "月", name: "月 (Moon)", category: "planet", type: "衛星 / 約38万km", desc: "地球唯一の自然衛星。満ち欠けしながら夜空で最も明るく輝きます。", colorHex: "#fef9c3", ra: 0, dec: 0, isSolarSystem: true },
+      { id: "venus", shortName: "金星", name: "金星 (ヴィーナス)", category: "planet", type: "惑星 / 宵の明星・明けの明星", desc: "太陽と月に次いで夜空で最も明るく輝く惑星。分厚い二酸化炭素の大気が太陽光を強く反射します。", colorHex: "#fef08a", ra: 0, dec: 0, isSolarSystem: true },
+      { id: "jupiter", shortName: "木星", name: "木星 (ジュピター)", category: "planet", type: "巨大ガス惑星 / 太陽系最大", desc: "太陽系最大の惑星。双眼鏡でも4つのガリレオ衛星が並んでいる様子を観察できます。", colorHex: "#fde68a", ra: 0, dec: 0, isSolarSystem: true },
+      { id: "mars", shortName: "火星", name: "火星 (マーズ)", category: "planet", type: "赤色惑星 / 地球の外側", desc: "酸化鉄（赤さび）を多く含む地表のため、夜空で赤く力強く輝く惑星です。", colorHex: "#fb7185", ra: 0, dec: 0, isSolarSystem: true },
+      { id: "saturn", shortName: "土星", name: "土星 (サターン)", category: "planet", type: "巨大ガス惑星 / 美しい環", desc: "氷と岩石の粒でできた壮大な環を持つ惑星。落ち着いた黄金色に輝きます。", colorHex: "#fcd34d", ra: 0, dec: 0, isSolarSystem: true },
 
       // --- 夏の大三角 ＆ はくちょう座 ---
       { id: "vega", name: "織姫星 (ベガ)", category: "1st", type: "1等星 / 約25光年", desc: "こと座の1等星。夏の大三角を形成する最も青白く輝く星です。", colorHex: "#a5f3fc", ra: 279.23, dec: 38.78 },
@@ -1331,7 +1331,7 @@
 
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
-      const fontStr = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+      const fontStr = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
       ctx.font = fontStr;
       const metrics = ctx.measureText(text);
       const w = Math.ceil(metrics.width + paddingX * 2);
@@ -1358,7 +1358,7 @@
       ctx.fillStyle = color;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.95)';
       ctx.shadowBlur = 6;
       ctx.fillText(text, w / 2, h / 2 + 1);
 
@@ -1399,28 +1399,195 @@
       compassMarkersGroup.add(sp);
     });
 
-    function createGlowStarTexture(colorHex = "#ffffff", isBright = true, isMoon = false) {
+    /* ★ 惑星・月専用の立体的な天体テクスチャ生成 ★ */
+    function createPlanetTexture(id) {
       const canvas = document.createElement('canvas');
-      canvas.width = 256; canvas.height = 256;
+      canvas.width = 256;
+      canvas.height = 256;
       const ctx = canvas.getContext('2d');
       const cx = 128, cy = 128;
 
-      if (isMoon) {
-        const moonGlow = ctx.createRadialGradient(cx, cy, 20, cx, cy, 110);
+      if (id === 'moon') {
+        const moonGlow = ctx.createRadialGradient(cx, cy, 26, cx, cy, 118);
         moonGlow.addColorStop(0, "rgba(254, 249, 195, 0.9)");
-        moonGlow.addColorStop(0.4, "rgba(253, 224, 71, 0.25)");
+        moonGlow.addColorStop(0.45, "rgba(253, 224, 71, 0.28)");
         moonGlow.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = moonGlow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 118, 0, Math.PI * 2);
+        ctx.fill();
+
+        const bodyGrad = ctx.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, 38);
+        bodyGrad.addColorStop(0, "#ffffff");
+        bodyGrad.addColorStop(0.65, "#fef08a");
+        bodyGrad.addColorStop(1, "#eab308");
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+        ctx.fill();
+
+        // クレーター陰影
+        ctx.fillStyle = "rgba(180, 140, 30, 0.25)";
+        ctx.beginPath(); ctx.arc(cx - 11, cy - 7, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 12, cy + 9, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 6, cy - 13, 5, 0, Math.PI * 2); ctx.fill();
+        return new THREE.CanvasTexture(canvas);
+      }
+
+      if (id === 'saturn') {
+        // 土星：オーラ＋本体＋斜めの環（リング）
+        const glow = ctx.createRadialGradient(cx, cy, 20, cx, cy, 110);
+        glow.addColorStop(0, "rgba(253, 224, 71, 0.75)");
+        glow.addColorStop(0.45, "rgba(245, 158, 11, 0.22)");
+        glow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glow;
         ctx.beginPath();
         ctx.arc(cx, cy, 110, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = "#fef9c3";
+        // 環の後ろ半分
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-22 * Math.PI / 180);
+        ctx.strokeStyle = "rgba(254, 240, 138, 0.88)";
+        ctx.lineWidth = 8;
         ctx.beginPath();
-        ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 74, 20, 0, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(217, 119, 6, 0.65)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 62, 16, 0, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 本体
+        const bodyGrad = ctx.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, 28);
+        bodyGrad.addColorStop(0, "#fef9c3");
+        bodyGrad.addColorStop(0.6, "#fcd34d");
+        bodyGrad.addColorStop(1, "#b45309");
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 28, 0, Math.PI * 2);
         ctx.fill();
+
+        // 環の手前半分
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-22 * Math.PI / 180);
+        ctx.strokeStyle = "rgba(254, 240, 138, 0.95)";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 74, 20, 0, 0, Math.PI);
+        ctx.stroke();
+        ctx.strokeStyle = "rgba(217, 119, 6, 0.7)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 62, 16, 0, 0, Math.PI);
+        ctx.stroke();
+        ctx.restore();
+
         return new THREE.CanvasTexture(canvas);
       }
+
+      if (id === 'jupiter') {
+        // 木星：大きなガス惑星＋縞模様
+        const glow = ctx.createRadialGradient(cx, cy, 25, cx, cy, 115);
+        glow.addColorStop(0, "rgba(254, 243, 199, 0.85)");
+        glow.addColorStop(0.45, "rgba(251, 191, 36, 0.28)");
+        glow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 115, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+        ctx.clip();
+
+        const bodyGrad = ctx.createRadialGradient(cx - 10, cy - 10, 5, cx, cy, 34);
+        bodyGrad.addColorStop(0, "#fffbeb");
+        bodyGrad.addColorStop(0.65, "#fde68a");
+        bodyGrad.addColorStop(1, "#d97706");
+        ctx.fillStyle = bodyGrad;
+        ctx.fillRect(cx - 36, cy - 36, 72, 72);
+
+        // 縞模様
+        ctx.fillStyle = "rgba(180, 83, 9, 0.35)";
+        ctx.fillRect(cx - 36, cy - 14, 72, 6);
+        ctx.fillRect(cx - 36, cy + 4, 72, 7);
+        ctx.fillStyle = "rgba(217, 119, 6, 0.25)";
+        ctx.fillRect(cx - 36, cy - 4, 72, 4);
+        ctx.restore();
+
+        // 外周リングハイライト
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+        ctx.stroke();
+
+        return new THREE.CanvasTexture(canvas);
+      }
+
+      if (id === 'mars') {
+        // 火星：赤いオーラ＋赤銅色の球体
+        const glow = ctx.createRadialGradient(cx, cy, 20, cx, cy, 112);
+        glow.addColorStop(0, "rgba(251, 113, 133, 0.9)");
+        glow.addColorStop(0.45, "rgba(225, 29, 72, 0.32)");
+        glow.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 112, 0, Math.PI * 2);
+        ctx.fill();
+
+        const bodyGrad = ctx.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, 28);
+        bodyGrad.addColorStop(0, "#fecdd3");
+        bodyGrad.addColorStop(0.5, "#f43f5e");
+        bodyGrad.addColorStop(1, "#9f1239");
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(255, 228, 230, 0.75)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+        ctx.stroke();
+
+        return new THREE.CanvasTexture(canvas);
+      }
+
+      // 金星（venus）：宵の明星らしい強烈な黄金の輝き＋円盤
+      const glow = ctx.createRadialGradient(cx, cy, 22, cx, cy, 120);
+      glow.addColorStop(0, "rgba(255, 255, 255, 1)");
+      glow.addColorStop(0.35, "rgba(254, 240, 138, 0.75)");
+      glow.addColorStop(0.65, "rgba(250, 204, 21, 0.25)");
+      glow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 120, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bodyGrad = ctx.createRadialGradient(cx - 6, cy - 6, 4, cx, cy, 29);
+      bodyGrad.addColorStop(0, "#ffffff");
+      bodyGrad.addColorStop(0.65, "#fef08a");
+      bodyGrad.addColorStop(1, "#eab308");
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 29, 0, Math.PI * 2);
+      ctx.fill();
+
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    function createGlowStarTexture(colorHex = "#ffffff", isBright = true) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256; canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      const cx = 128, cy = 128;
 
       const auraRadius = isBright ? 80 : 45;
       const auraGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, auraRadius);
@@ -1554,24 +1721,57 @@
 
     const starSprites = [];
     const starSpriteMap = {};
+    const planetLabelSprites = [];
 
     starDatabase.forEach((s) => {
-      const isBright = (s.category === '1st' || s.category === 'planet');
-      const isMoon = (s.id === 'moon');
-      const customTex = createGlowStarTexture(s.colorHex || "#ffffff", isBright, isMoon);
+      const isPlanet = (s.category === 'planet');
+      const isBright = (s.category === '1st');
+
+      const customTex = isPlanet
+        ? createPlanetTexture(s.id)
+        : createGlowStarTexture(s.colorHex || "#ffffff", isBright);
+
       const mat = new THREE.SpriteMaterial({
         map: customTex,
         transparent: true,
-        blending: isMoon ? THREE.NormalBlending : THREE.AdditiveBlending
+        blending: isPlanet ? THREE.NormalBlending : THREE.AdditiveBlending,
+        depthWrite: false
       });
       const sp = new THREE.Sprite(mat);
 
-      const baseScale = isMoon ? 54 : (isBright ? 46 : 30);
+      // 惑星は恒星より大きく明確に表示（土星は環があるためさらにワイドに）
+      const baseScale = isPlanet
+        ? (s.id === 'saturn' ? 84 : (s.id === 'moon' ? 76 : 68))
+        : (isBright ? 46 : 30);
+
       sp.scale.set(baseScale, baseScale, 1);
-      sp.userData = { ...s, baseScale: baseScale, twinkleSpeed: 1.5 + Math.random() * 2.5, twinklePhase: Math.random() * Math.PI * 2, isVisibleOnSky: true };
+      sp.userData = {
+        ...s,
+        baseScale: baseScale,
+        twinkleSpeed: isPlanet ? 0.8 : (1.5 + Math.random() * 2.5),
+        twinklePhase: Math.random() * Math.PI * 2,
+        isVisibleOnSky: true
+      };
       starrySkyGroup.add(sp);
       starSprites.push(sp);
       starSpriteMap[s.id] = sp;
+
+      // 惑星・月専用の3Dバッジラベルを生成
+      if (isPlanet) {
+        const labelTitle = s.id === 'moon' ? '🌙 月' : `🪐 ${s.shortName}`;
+        const labelSp = createTextSprite(labelTitle, {
+          fontSize: 22,
+          color: '#fde047',
+          bgColor: 'rgba(6, 18, 41, 0.78)',
+          borderColor: 'rgba(251, 191, 36, 0.65)',
+          paddingX: 14,
+          paddingY: 6,
+          scaleFactor: 0.22
+        });
+        labelSp.userData = { targetSprite: sp };
+        starrySkyGroup.add(labelSp);
+        planetLabelSprites.push(labelSp);
+      }
     });
 
     const lineGroup = new THREE.Group();
@@ -1727,13 +1927,26 @@
           sp.userData.ra = solarCoords.ra;
           sp.userData.dec = solarCoords.dec;
         }
-        const pos = calculateHorizontalPosition(sp.userData.ra, sp.userData.dec, currentLat, currentLon, now, 400);
+        const radius = sp.userData.isSolarSystem ? 385 : 400; // 惑星を少し手前のレイヤーに配置して見やすくする
+        const pos = calculateHorizontalPosition(sp.userData.ra, sp.userData.dec, currentLat, currentLon, now, radius);
         sp.position.copy(pos);
 
         // 砂丘リアルモード時は地平線（y > -5）より上の星のみ表示
         const isAboveHorizon = (minPitch < -10) ? true : (pos.y > -5);
         sp.userData.isVisibleOnSky = isAboveHorizon;
         sp.visible = isAboveHorizon;
+      });
+
+      /* 惑星・月ラベルの位置更新 */
+      planetLabelSprites.forEach(labelSp => {
+        const targetSp = labelSp.userData.targetSprite;
+        if (!isConstLabelsEnabled || !targetSp || !targetSp.visible) {
+          labelSp.visible = false;
+          return;
+        }
+        labelSp.position.copy(targetSp.position);
+        labelSp.position.y -= 22;
+        labelSp.visible = true;
       });
 
       /* 星座結び線の座標リアルタイム更新（両端の星がどちらも地平線の上に見えている区間のみ描画） */
@@ -2038,7 +2251,7 @@
         const mouse = new THREE.Vector2((x/window.innerWidth)*2 - 1, -(y/window.innerHeight)*2 + 1);
         const rc = new THREE.Raycaster();
         rc.setFromCamera(mouse, camera);
-        rc.params.Sprite.threshold = 18;
+        rc.params.Sprite.threshold = 22;
 
         const visibleSprites = starSprites.filter(sp => sp.visible);
         const intersects = rc.intersectObjects(visibleSprites);
@@ -2147,13 +2360,17 @@
         if (!sp.visible) return;
         const u = sp.userData;
         const pulse = Math.sin(elapsedTime * u.twinkleSpeed + u.twinklePhase);
-        const currentScale = u.baseScale * (1 + pulse * 0.12);
+        const pulseAmp = u.isSolarSystem ? 0.04 : 0.12;
+        const currentScale = u.baseScale * (1 + pulse * pulseAmp);
         sp.scale.set(currentScale, currentScale, 1);
 
-        const heightRatio = Math.max(0, Math.min(1, (sp.position.y + 5) / 250));
-        const fogFactor = 0.45 + heightRatio * 0.55;
-
-        sp.material.opacity = (0.88 + pulse * 0.12) * fogFactor;
+        if (u.isSolarSystem) {
+          sp.material.opacity = 1.0;
+        } else {
+          const heightRatio = Math.max(0, Math.min(1, (sp.position.y + 5) / 250));
+          const fogFactor = 0.45 + heightRatio * 0.55;
+          sp.material.opacity = (0.88 + pulse * 0.12) * fogFactor;
+        }
       });
 
       if (isGyroActive) {
