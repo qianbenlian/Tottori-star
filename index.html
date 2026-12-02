@@ -1027,7 +1027,7 @@
 
         <div class="setting-item" style="flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 10px;">
           <div class="setting-label" style="color: var(--neon-glow);">アプリ情報</div>
-          <div class="setting-desc">Tottori Star Pocket v70.0.0</div>
+          <div class="setting-desc">Tottori Star Pocket v71.0.0</div>
           <div class="setting-desc">Powered by Gemini 3.8 Flash & Three.js</div>
         </div>
       </div>
@@ -1177,7 +1177,7 @@
       // --- 太陽系の惑星＆月 ---
       { id: "moon", shortName: "月", name: "月 (Moon)", category: "planet", type: "衛星 / 約38万km", desc: "地球唯一の自然衛星。満ち欠けしながら夜空で最も明るく輝きます。", colorHex: "#fef9c3", ra: 0, dec: 0, isSolarSystem: true },
       { id: "venus", shortName: "金星", name: "金星 (ヴィーナス)", category: "planet", type: "惑星 / 宵の明星・明けの明星", desc: "太陽と月に次いで夜空で最も明るく輝く惑星。分厚い二酸化炭素の大気が太陽光を強く反射します。", colorHex: "#fef08a", ra: 0, dec: 0, isSolarSystem: true },
-      { id: "jupiter", shortName: "木星", name: "木星 (ジュピター)", category: "planet", type: "巨大ガス惑星 / 太陽系最大", desc: "太陽系最大の惑星。双眼鏡でも4つのガリレオ衛星が並んでいる様子を観察できます。", colorHex: "#fde68a", ra: 0, dec: 0, isSolarSystem: true },
+      { id: "jupiter", shortName: "木星", name: "木星 (ジュピター)", category: "planet", type: "巨大ガス惑星 / 太陽系最大", desc: "太陽系最大の惑星。縞模様と大赤斑が特徴で、双眼鏡でも4つのガリレオ衛星が並んでいる様子を観察できます。", colorHex: "#fde68a", ra: 0, dec: 0, isSolarSystem: true },
       { id: "mars", shortName: "火星", name: "火星 (マーズ)", category: "planet", type: "赤色惑星 / 地球の外側", desc: "酸化鉄（赤さび）を多く含む地表のため、夜空で赤く力強く輝く惑星です。", colorHex: "#fb7185", ra: 0, dec: 0, isSolarSystem: true },
       { id: "saturn", shortName: "土星", name: "土星 (サターン)", category: "planet", type: "巨大ガス惑星 / 美しい環", desc: "氷と岩石の粒でできた壮大な環を持つ惑星。落ち着いた黄金色に輝きます。", colorHex: "#fcd34d", ra: 0, dec: 0, isSolarSystem: true },
 
@@ -1399,91 +1399,103 @@
       compassMarkersGroup.add(sp);
     });
 
-    /* ★ 惑星・月専用の立体的な天体テクスチャ生成 ★ */
+    /* ★ 惑星・月専用の立体的な高精細テクスチャ生成（大きくくっきり見える設計） ★ */
     function createPlanetTexture(id) {
       const canvas = document.createElement('canvas');
-      canvas.width = 256;
-      canvas.height = 256;
+      canvas.width = 512;
+      canvas.height = 512;
       const ctx = canvas.getContext('2d');
-      const cx = 128, cy = 128;
+      const cx = 256, cy = 256;
 
       if (id === 'moon') {
-        const moonGlow = ctx.createRadialGradient(cx, cy, 26, cx, cy, 118);
-        moonGlow.addColorStop(0, "rgba(254, 249, 195, 0.9)");
-        moonGlow.addColorStop(0.45, "rgba(253, 224, 71, 0.28)");
+        const moonGlow = ctx.createRadialGradient(cx, cy, 75, cx, cy, 230);
+        moonGlow.addColorStop(0, "rgba(254, 249, 195, 0.85)");
+        moonGlow.addColorStop(0.5, "rgba(253, 224, 71, 0.25)");
         moonGlow.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = moonGlow;
         ctx.beginPath();
-        ctx.arc(cx, cy, 118, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 230, 0, Math.PI * 2);
         ctx.fill();
 
-        const bodyGrad = ctx.createRadialGradient(cx - 10, cy - 10, 4, cx, cy, 38);
+        const bodyGrad = ctx.createRadialGradient(cx - 25, cy - 25, 10, cx, cy, 100);
         bodyGrad.addColorStop(0, "#ffffff");
-        bodyGrad.addColorStop(0.65, "#fef08a");
-        bodyGrad.addColorStop(1, "#eab308");
+        bodyGrad.addColorStop(0.7, "#fef08a");
+        bodyGrad.addColorStop(1, "#ca8a04");
         ctx.fillStyle = bodyGrad;
         ctx.beginPath();
-        ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 100, 0, Math.PI * 2);
         ctx.fill();
 
         // クレーター陰影
-        ctx.fillStyle = "rgba(180, 140, 30, 0.25)";
-        ctx.beginPath(); ctx.arc(cx - 11, cy - 7, 7, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 12, cy + 9, 9, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(cx + 6, cy - 13, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(161, 98, 7, 0.28)";
+        ctx.beginPath(); ctx.arc(cx - 30, cy - 18, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 32, cy + 24, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 15, cy - 35, 13, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx - 22, cy + 38, 14, 0, Math.PI * 2); ctx.fill();
         return new THREE.CanvasTexture(canvas);
       }
 
       if (id === 'saturn') {
-        // 土星：オーラ＋本体＋斜めの環（リング）
-        const glow = ctx.createRadialGradient(cx, cy, 20, cx, cy, 110);
-        glow.addColorStop(0, "rgba(253, 224, 71, 0.75)");
-        glow.addColorStop(0.45, "rgba(245, 158, 11, 0.22)");
+        // 土星：大きな二重リング＋斜め傾き＋本体
+        const glow = ctx.createRadialGradient(cx, cy, 60, cx, cy, 220);
+        glow.addColorStop(0, "rgba(253, 224, 71, 0.6)");
+        glow.addColorStop(0.5, "rgba(217, 119, 6, 0.18)");
         glow.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(cx, cy, 110, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 220, 0, Math.PI * 2);
         ctx.fill();
 
-        // 環の後ろ半分
+        // 環の後ろ半分（A環・B環）
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.rotate(-22 * Math.PI / 180);
-        ctx.strokeStyle = "rgba(254, 240, 138, 0.88)";
-        ctx.lineWidth = 8;
+        ctx.rotate(-24 * Math.PI / 180);
+        ctx.strokeStyle = "rgba(254, 240, 138, 0.92)";
+        ctx.lineWidth = 18;
         ctx.beginPath();
-        ctx.ellipse(0, 0, 74, 20, 0, Math.PI, Math.PI * 2);
+        ctx.ellipse(0, 0, 210, 56, 0, Math.PI, Math.PI * 2);
         ctx.stroke();
-        ctx.strokeStyle = "rgba(217, 119, 6, 0.65)";
-        ctx.lineWidth = 4;
+
+        ctx.strokeStyle = "rgba(180, 83, 9, 0.85)";
+        ctx.lineWidth = 12;
         ctx.beginPath();
-        ctx.ellipse(0, 0, 62, 16, 0, Math.PI, Math.PI * 2);
+        ctx.ellipse(0, 0, 174, 46, 0, Math.PI, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
 
         // 本体
-        const bodyGrad = ctx.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, 28);
-        bodyGrad.addColorStop(0, "#fef9c3");
-        bodyGrad.addColorStop(0.6, "#fcd34d");
-        bodyGrad.addColorStop(1, "#b45309");
-        ctx.fillStyle = bodyGrad;
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(cx, cy, 28, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.arc(cx, cy, 82, 0, Math.PI * 2);
+        ctx.clip();
 
-        // 環の手前半分
+        const bodyGrad = ctx.createRadialGradient(cx - 24, cy - 24, 10, cx, cy, 82);
+        bodyGrad.addColorStop(0, "#fef9c3");
+        bodyGrad.addColorStop(0.55, "#f59e0b");
+        bodyGrad.addColorStop(1, "#78350f");
+        ctx.fillStyle = bodyGrad;
+        ctx.fillRect(cx - 85, cy - 85, 170, 170);
+
+        // 土星の淡い縞模様
+        ctx.fillStyle = "rgba(120, 53, 15, 0.28)";
+        ctx.fillRect(cx - 85, cy - 22, 170, 12);
+        ctx.fillRect(cx - 85, cy + 12, 170, 14);
+        ctx.restore();
+
+        // 環の手前半分（本体の前面を横切る）
         ctx.save();
         ctx.translate(cx, cy);
-        ctx.rotate(-22 * Math.PI / 180);
-        ctx.strokeStyle = "rgba(254, 240, 138, 0.95)";
-        ctx.lineWidth = 8;
+        ctx.rotate(-24 * Math.PI / 180);
+        ctx.strokeStyle = "rgba(254, 249, 195, 0.98)";
+        ctx.lineWidth = 18;
         ctx.beginPath();
-        ctx.ellipse(0, 0, 74, 20, 0, 0, Math.PI);
+        ctx.ellipse(0, 0, 210, 56, 0, 0, Math.PI);
         ctx.stroke();
-        ctx.strokeStyle = "rgba(217, 119, 6, 0.7)";
-        ctx.lineWidth = 4;
+
+        ctx.strokeStyle = "rgba(217, 119, 6, 0.9)";
+        ctx.lineWidth = 12;
         ctx.beginPath();
-        ctx.ellipse(0, 0, 62, 16, 0, 0, Math.PI);
+        ctx.ellipse(0, 0, 174, 46, 0, 0, Math.PI);
         ctx.stroke();
         ctx.restore();
 
@@ -1491,94 +1503,129 @@
       }
 
       if (id === 'jupiter') {
-        // 木星：大きなガス惑星＋縞模様
-        const glow = ctx.createRadialGradient(cx, cy, 25, cx, cy, 115);
-        glow.addColorStop(0, "rgba(254, 243, 199, 0.85)");
-        glow.addColorStop(0.45, "rgba(251, 191, 36, 0.28)");
+        // 木星：くっきりした茶・オレンジの縞模様＋大赤斑
+        const glow = ctx.createRadialGradient(cx, cy, 80, cx, cy, 225);
+        glow.addColorStop(0, "rgba(254, 243, 199, 0.7)");
+        glow.addColorStop(0.5, "rgba(217, 119, 6, 0.2)");
         glow.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(cx, cy, 115, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 225, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.save();
         ctx.beginPath();
-        ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 98, 0, Math.PI * 2);
         ctx.clip();
 
-        const bodyGrad = ctx.createRadialGradient(cx - 10, cy - 10, 5, cx, cy, 34);
+        const bodyGrad = ctx.createRadialGradient(cx - 28, cy - 28, 12, cx, cy, 98);
         bodyGrad.addColorStop(0, "#fffbeb");
         bodyGrad.addColorStop(0.65, "#fde68a");
-        bodyGrad.addColorStop(1, "#d97706");
+        bodyGrad.addColorStop(1, "#92400e");
         ctx.fillStyle = bodyGrad;
-        ctx.fillRect(cx - 36, cy - 36, 72, 72);
+        ctx.fillRect(cx - 102, cy - 102, 204, 204);
 
-        // 縞模様
-        ctx.fillStyle = "rgba(180, 83, 9, 0.35)";
-        ctx.fillRect(cx - 36, cy - 14, 72, 6);
-        ctx.fillRect(cx - 36, cy + 4, 72, 7);
-        ctx.fillStyle = "rgba(217, 119, 6, 0.25)";
-        ctx.fillRect(cx - 36, cy - 4, 72, 4);
+        // くっきりした縞模様（バンド）
+        ctx.fillStyle = "rgba(180, 83, 9, 0.65)";
+        ctx.fillRect(cx - 102, cy - 42, 204, 16);
+        ctx.fillStyle = "rgba(146, 64, 14, 0.72)";
+        ctx.fillRect(cx - 102, cy - 8, 204, 20);
+        ctx.fillStyle = "rgba(217, 119, 6, 0.55)";
+        ctx.fillRect(cx - 102, cy + 28, 204, 15);
+        ctx.fillStyle = "rgba(120, 53, 15, 0.5)";
+        ctx.fillRect(cx - 102, cy - 68, 204, 10);
+
+        // 大赤斑（Great Red Spot）
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.ellipse(cx + 28, cy + 22, 22, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#fef3c7";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
         ctx.restore();
 
-        // 外周リングハイライト
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
-        ctx.lineWidth = 2;
+        // 輪郭ハイライト
+        ctx.strokeStyle = "rgba(254, 243, 199, 0.85)";
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 98, 0, Math.PI * 2);
         ctx.stroke();
 
         return new THREE.CanvasTexture(canvas);
       }
 
       if (id === 'mars') {
-        // 火星：赤いオーラ＋赤銅色の球体
-        const glow = ctx.createRadialGradient(cx, cy, 20, cx, cy, 112);
-        glow.addColorStop(0, "rgba(251, 113, 133, 0.9)");
-        glow.addColorStop(0.45, "rgba(225, 29, 72, 0.32)");
+        // 火星：鮮やかな赤銅色の球体＋白い極冠（北極の氷）＋暗い模様
+        const glow = ctx.createRadialGradient(cx, cy, 70, cx, cy, 220);
+        glow.addColorStop(0, "rgba(244, 63, 94, 0.75)");
+        glow.addColorStop(0.5, "rgba(225, 29, 72, 0.25)");
         glow.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(cx, cy, 112, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 220, 0, Math.PI * 2);
         ctx.fill();
 
-        const bodyGrad = ctx.createRadialGradient(cx - 8, cy - 8, 4, cx, cy, 28);
-        bodyGrad.addColorStop(0, "#fecdd3");
-        bodyGrad.addColorStop(0.5, "#f43f5e");
-        bodyGrad.addColorStop(1, "#9f1239");
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, 86, 0, Math.PI * 2);
+        ctx.clip();
+
+        const bodyGrad = ctx.createRadialGradient(cx - 24, cy - 24, 10, cx, cy, 86);
+        bodyGrad.addColorStop(0, "#fda4af");
+        bodyGrad.addColorStop(0.45, "#e11d48");
+        bodyGrad.addColorStop(1, "#881337");
         ctx.fillStyle = bodyGrad;
+        ctx.fillRect(cx - 90, cy - 90, 180, 180);
+
+        // 火星表面の暗い大陸模様
+        ctx.fillStyle = "rgba(136, 19, 55, 0.45)";
         ctx.beginPath();
-        ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+        ctx.ellipse(cx - 12, cy + 8, 42, 22, -0.3, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = "rgba(255, 228, 230, 0.75)";
-        ctx.lineWidth = 2;
+        // 北極の極冠（白い氷）
+        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
         ctx.beginPath();
-        ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy - 76, 32, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.strokeStyle = "rgba(255, 228, 230, 0.85)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 86, 0, Math.PI * 2);
         ctx.stroke();
 
         return new THREE.CanvasTexture(canvas);
       }
 
-      // 金星（venus）：宵の明星らしい強烈な黄金の輝き＋円盤
-      const glow = ctx.createRadialGradient(cx, cy, 22, cx, cy, 120);
-      glow.addColorStop(0, "rgba(255, 255, 255, 1)");
-      glow.addColorStop(0.35, "rgba(254, 240, 138, 0.75)");
-      glow.addColorStop(0.65, "rgba(250, 204, 21, 0.25)");
+      // 金星（venus）：宵の明星らしい強烈な黄金の輝き＋厚い雲の球体
+      const glow = ctx.createRadialGradient(cx, cy, 75, cx, cy, 235);
+      glow.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+      glow.addColorStop(0.35, "rgba(254, 240, 138, 0.65)");
+      glow.addColorStop(0.65, "rgba(250, 204, 21, 0.2)");
       glow.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(cx, cy, 120, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 235, 0, Math.PI * 2);
       ctx.fill();
 
-      const bodyGrad = ctx.createRadialGradient(cx - 6, cy - 6, 4, cx, cy, 29);
+      const bodyGrad = ctx.createRadialGradient(cx - 22, cy - 22, 10, cx, cy, 88);
       bodyGrad.addColorStop(0, "#ffffff");
-      bodyGrad.addColorStop(0.65, "#fef08a");
-      bodyGrad.addColorStop(1, "#eab308");
+      bodyGrad.addColorStop(0.6, "#fef08a");
+      bodyGrad.addColorStop(1, "#ca8a04");
       ctx.fillStyle = bodyGrad;
       ctx.beginPath();
-      ctx.arc(cx, cy, 29, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 88, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 88, 0, Math.PI * 2);
+      ctx.stroke();
 
       return new THREE.CanvasTexture(canvas);
     }
@@ -1739,16 +1786,16 @@
       });
       const sp = new THREE.Sprite(mat);
 
-      // 惑星は恒星より大きく明確に表示（土星は環があるためさらにワイドに）
+      // 惑星は恒星（46）より約2〜3倍大きく明確に表示
       const baseScale = isPlanet
-        ? (s.id === 'saturn' ? 84 : (s.id === 'moon' ? 76 : 68))
+        ? (s.id === 'saturn' ? 145 : (s.id === 'moon' ? 130 : 120))
         : (isBright ? 46 : 30);
 
       sp.scale.set(baseScale, baseScale, 1);
       sp.userData = {
         ...s,
         baseScale: baseScale,
-        twinkleSpeed: isPlanet ? 0.8 : (1.5 + Math.random() * 2.5),
+        twinkleSpeed: isPlanet ? 0.6 : (1.5 + Math.random() * 2.5),
         twinklePhase: Math.random() * Math.PI * 2,
         isVisibleOnSky: true
       };
@@ -1760,13 +1807,13 @@
       if (isPlanet) {
         const labelTitle = s.id === 'moon' ? '🌙 月' : `🪐 ${s.shortName}`;
         const labelSp = createTextSprite(labelTitle, {
-          fontSize: 22,
+          fontSize: 26,
           color: '#fde047',
-          bgColor: 'rgba(6, 18, 41, 0.78)',
-          borderColor: 'rgba(251, 191, 36, 0.65)',
-          paddingX: 14,
-          paddingY: 6,
-          scaleFactor: 0.22
+          bgColor: 'rgba(6, 18, 41, 0.85)',
+          borderColor: 'rgba(251, 191, 36, 0.85)',
+          paddingX: 16,
+          paddingY: 7,
+          scaleFactor: 0.25
         });
         labelSp.userData = { targetSprite: sp };
         starrySkyGroup.add(labelSp);
@@ -1927,7 +1974,7 @@
           sp.userData.ra = solarCoords.ra;
           sp.userData.dec = solarCoords.dec;
         }
-        const radius = sp.userData.isSolarSystem ? 385 : 400; // 惑星を少し手前のレイヤーに配置して見やすくする
+        const radius = sp.userData.isSolarSystem ? 370 : 400; // 惑星を手前レイヤーに配置
         const pos = calculateHorizontalPosition(sp.userData.ra, sp.userData.dec, currentLat, currentLon, now, radius);
         sp.position.copy(pos);
 
@@ -1945,7 +1992,7 @@
           return;
         }
         labelSp.position.copy(targetSp.position);
-        labelSp.position.y -= 22;
+        labelSp.position.y -= 34;
         labelSp.visible = true;
       });
 
@@ -2251,7 +2298,7 @@
         const mouse = new THREE.Vector2((x/window.innerWidth)*2 - 1, -(y/window.innerHeight)*2 + 1);
         const rc = new THREE.Raycaster();
         rc.setFromCamera(mouse, camera);
-        rc.params.Sprite.threshold = 22;
+        rc.params.Sprite.threshold = 26;
 
         const visibleSprites = starSprites.filter(sp => sp.visible);
         const intersects = rc.intersectObjects(visibleSprites);
@@ -2360,7 +2407,7 @@
         if (!sp.visible) return;
         const u = sp.userData;
         const pulse = Math.sin(elapsedTime * u.twinkleSpeed + u.twinklePhase);
-        const pulseAmp = u.isSolarSystem ? 0.04 : 0.12;
+        const pulseAmp = u.isSolarSystem ? 0.03 : 0.12;
         const currentScale = u.baseScale * (1 + pulse * pulseAmp);
         sp.scale.set(currentScale, currentScale, 1);
 
