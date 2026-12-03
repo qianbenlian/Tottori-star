@@ -1027,7 +1027,7 @@
 
         <div class="setting-item" style="flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 10px;">
           <div class="setting-label" style="color: var(--neon-glow);">アプリ情報</div>
-          <div class="setting-desc">Tottori Star Pocket v72.0.0</div>
+          <div class="setting-desc">Tottori Star Pocket v73.0.0</div>
           <div class="setting-desc">Powered by Gemini 3.8 Flash & Three.js</div>
         </div>
       </div>
@@ -1399,7 +1399,7 @@
       compassMarkersGroup.add(sp);
     });
 
-    /* ★ 惑星・月専用の立体的な高精細テクスチャ生成（星空と自然に調和するバランス設計） ★ */
+    /* ★ 惑星・月専用のテクスチャ生成（眩しすぎる後光を抑え、模様と色が自然に際立つ落ち着いた表現） ★ */
     function createPlanetTexture(id) {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
@@ -1408,25 +1408,25 @@
       const cx = 256, cy = 256;
 
       if (id === 'moon') {
-        const moonGlow = ctx.createRadialGradient(cx, cy, 75, cx, cy, 230);
-        moonGlow.addColorStop(0, "rgba(254, 249, 195, 0.85)");
-        moonGlow.addColorStop(0.5, "rgba(253, 224, 71, 0.25)");
+        const moonGlow = ctx.createRadialGradient(cx, cy, 85, cx, cy, 155);
+        moonGlow.addColorStop(0, "rgba(254, 249, 195, 0.35)");
+        moonGlow.addColorStop(0.5, "rgba(253, 224, 71, 0.1)");
         moonGlow.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = moonGlow;
         ctx.beginPath();
-        ctx.arc(cx, cy, 230, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 155, 0, Math.PI * 2);
         ctx.fill();
 
         const bodyGrad = ctx.createRadialGradient(cx - 25, cy - 25, 10, cx, cy, 100);
-        bodyGrad.addColorStop(0, "#ffffff");
-        bodyGrad.addColorStop(0.7, "#fef08a");
-        bodyGrad.addColorStop(1, "#ca8a04");
+        bodyGrad.addColorStop(0, "#fefce8");
+        bodyGrad.addColorStop(0.65, "#fde047");
+        bodyGrad.addColorStop(1, "#a16207");
         ctx.fillStyle = bodyGrad;
         ctx.beginPath();
         ctx.arc(cx, cy, 100, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = "rgba(161, 98, 7, 0.28)";
+        ctx.fillStyle = "rgba(133, 77, 14, 0.32)";
         ctx.beginPath(); ctx.arc(cx - 30, cy - 18, 18, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(cx + 32, cy + 24, 24, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(cx + 15, cy - 35, 13, 0, Math.PI * 2); ctx.fill();
@@ -1435,26 +1435,25 @@
       }
 
       if (id === 'saturn') {
-        const glow = ctx.createRadialGradient(cx, cy, 60, cx, cy, 210);
-        glow.addColorStop(0, "rgba(253, 224, 71, 0.5)");
-        glow.addColorStop(0.5, "rgba(217, 119, 6, 0.15)");
+        const glow = ctx.createRadialGradient(cx, cy, 70, cx, cy, 145);
+        glow.addColorStop(0, "rgba(253, 224, 71, 0.2)");
         glow.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(cx, cy, 210, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 145, 0, Math.PI * 2);
         ctx.fill();
 
         // 環の後ろ半分
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(-24 * Math.PI / 180);
-        ctx.strokeStyle = "rgba(254, 240, 138, 0.88)";
+        ctx.strokeStyle = "rgba(253, 230, 138, 0.72)";
         ctx.lineWidth = 17;
         ctx.beginPath();
         ctx.ellipse(0, 0, 206, 54, 0, Math.PI, Math.PI * 2);
         ctx.stroke();
 
-        ctx.strokeStyle = "rgba(180, 83, 9, 0.8)";
+        ctx.strokeStyle = "rgba(180, 83, 9, 0.68)";
         ctx.lineWidth = 11;
         ctx.beginPath();
         ctx.ellipse(0, 0, 170, 44, 0, Math.PI, Math.PI * 2);
@@ -1468,13 +1467,13 @@
         ctx.clip();
 
         const bodyGrad = ctx.createRadialGradient(cx - 24, cy - 24, 10, cx, cy, 80);
-        bodyGrad.addColorStop(0, "#fef9c3");
-        bodyGrad.addColorStop(0.55, "#f59e0b");
+        bodyGrad.addColorStop(0, "#fef3c7");
+        bodyGrad.addColorStop(0.55, "#d97706");
         bodyGrad.addColorStop(1, "#78350f");
         ctx.fillStyle = bodyGrad;
         ctx.fillRect(cx - 82, cy - 82, 164, 164);
 
-        ctx.fillStyle = "rgba(120, 53, 15, 0.28)";
+        ctx.fillStyle = "rgba(120, 53, 15, 0.35)";
         ctx.fillRect(cx - 82, cy - 22, 164, 12);
         ctx.fillRect(cx - 82, cy + 12, 164, 14);
         ctx.restore();
@@ -1483,13 +1482,13 @@
         ctx.save();
         ctx.translate(cx, cy);
         ctx.rotate(-24 * Math.PI / 180);
-        ctx.strokeStyle = "rgba(254, 249, 195, 0.95)";
+        ctx.strokeStyle = "rgba(253, 230, 138, 0.82)";
         ctx.lineWidth = 17;
         ctx.beginPath();
         ctx.ellipse(0, 0, 206, 54, 0, 0, Math.PI);
         ctx.stroke();
 
-        ctx.strokeStyle = "rgba(217, 119, 6, 0.85)";
+        ctx.strokeStyle = "rgba(180, 83, 9, 0.75)";
         ctx.lineWidth = 11;
         ctx.beginPath();
         ctx.ellipse(0, 0, 170, 44, 0, 0, Math.PI);
@@ -1500,13 +1499,12 @@
       }
 
       if (id === 'jupiter') {
-        const glow = ctx.createRadialGradient(cx, cy, 75, cx, cy, 215);
-        glow.addColorStop(0, "rgba(254, 243, 199, 0.55)");
-        glow.addColorStop(0.5, "rgba(217, 119, 6, 0.16)");
+        const glow = ctx.createRadialGradient(cx, cy, 85, cx, cy, 145);
+        glow.addColorStop(0, "rgba(253, 230, 138, 0.22)");
         glow.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(cx, cy, 215, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 145, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.save();
@@ -1515,34 +1513,34 @@
         ctx.clip();
 
         const bodyGrad = ctx.createRadialGradient(cx - 26, cy - 26, 12, cx, cy, 94);
-        bodyGrad.addColorStop(0, "#fffbeb");
-        bodyGrad.addColorStop(0.65, "#fde68a");
-        bodyGrad.addColorStop(1, "#92400e");
+        bodyGrad.addColorStop(0, "#fef3c7");
+        bodyGrad.addColorStop(0.65, "#f59e0b");
+        bodyGrad.addColorStop(1, "#78350f");
         ctx.fillStyle = bodyGrad;
         ctx.fillRect(cx - 98, cy - 98, 196, 196);
 
-        ctx.fillStyle = "rgba(180, 83, 9, 0.62)";
+        ctx.fillStyle = "rgba(146, 64, 14, 0.65)";
         ctx.fillRect(cx - 98, cy - 40, 196, 15);
-        ctx.fillStyle = "rgba(146, 64, 14, 0.68)";
+        ctx.fillStyle = "rgba(120, 53, 15, 0.72)";
         ctx.fillRect(cx - 98, cy - 8, 196, 18);
-        ctx.fillStyle = "rgba(217, 119, 6, 0.52)";
+        ctx.fillStyle = "rgba(180, 83, 9, 0.58)";
         ctx.fillRect(cx - 98, cy + 26, 196, 14);
-        ctx.fillStyle = "rgba(120, 53, 15, 0.45)";
+        ctx.fillStyle = "rgba(120, 53, 15, 0.5)";
         ctx.fillRect(cx - 98, cy - 64, 196, 9);
 
         // 大赤斑
-        ctx.fillStyle = "#dc2626";
+        ctx.fillStyle = "#b91c1c";
         ctx.beginPath();
         ctx.ellipse(cx + 26, cy + 20, 20, 12, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#fef3c7";
+        ctx.strokeStyle = "rgba(254, 243, 199, 0.75)";
         ctx.lineWidth = 2;
         ctx.stroke();
 
         ctx.restore();
 
-        ctx.strokeStyle = "rgba(254, 243, 199, 0.7)";
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "rgba(253, 230, 138, 0.45)";
+        ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(cx, cy, 94, 0, Math.PI * 2);
         ctx.stroke();
@@ -1551,13 +1549,12 @@
       }
 
       if (id === 'mars') {
-        const glow = ctx.createRadialGradient(cx, cy, 68, cx, cy, 210);
-        glow.addColorStop(0, "rgba(244, 63, 94, 0.6)");
-        glow.addColorStop(0.5, "rgba(225, 29, 72, 0.18)");
+        const glow = ctx.createRadialGradient(cx, cy, 76, cx, cy, 140);
+        glow.addColorStop(0, "rgba(244, 63, 94, 0.24)");
         glow.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(cx, cy, 210, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 140, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.save();
@@ -1566,26 +1563,26 @@
         ctx.clip();
 
         const bodyGrad = ctx.createRadialGradient(cx - 22, cy - 22, 10, cx, cy, 84);
-        bodyGrad.addColorStop(0, "#fda4af");
-        bodyGrad.addColorStop(0.45, "#e11d48");
-        bodyGrad.addColorStop(1, "#881337");
+        bodyGrad.addColorStop(0, "#fb7185");
+        bodyGrad.addColorStop(0.5, "#be123c");
+        bodyGrad.addColorStop(1, "#4c0519");
         ctx.fillStyle = bodyGrad;
         ctx.fillRect(cx - 88, cy - 88, 176, 176);
 
-        ctx.fillStyle = "rgba(136, 19, 55, 0.42)";
+        ctx.fillStyle = "rgba(76, 5, 25, 0.48)";
         ctx.beginPath();
         ctx.ellipse(cx - 10, cy + 8, 40, 20, -0.3, 0, Math.PI * 2);
         ctx.fill();
 
         // 北極の極冠
-        ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.8)";
         ctx.beginPath();
         ctx.ellipse(cx, cy - 74, 30, 11, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
 
-        ctx.strokeStyle = "rgba(255, 228, 230, 0.7)";
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "rgba(253, 164, 175, 0.45)";
+        ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(cx, cy, 84, 0, Math.PI * 2);
         ctx.stroke();
@@ -1594,27 +1591,26 @@
       }
 
       // 金星（venus）
-      const glow = ctx.createRadialGradient(cx, cy, 70, cx, cy, 220);
-      glow.addColorStop(0, "rgba(255, 255, 255, 0.85)");
-      glow.addColorStop(0.35, "rgba(254, 240, 138, 0.5)");
-      glow.addColorStop(0.65, "rgba(250, 204, 21, 0.15)");
+      const glow = ctx.createRadialGradient(cx, cy, 76, cx, cy, 145);
+      glow.addColorStop(0, "rgba(254, 240, 138, 0.3)");
+      glow.addColorStop(0.5, "rgba(250, 204, 21, 0.1)");
       glow.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(cx, cy, 220, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 145, 0, Math.PI * 2);
       ctx.fill();
 
       const bodyGrad = ctx.createRadialGradient(cx - 20, cy - 20, 10, cx, cy, 84);
-      bodyGrad.addColorStop(0, "#ffffff");
-      bodyGrad.addColorStop(0.6, "#fef08a");
-      bodyGrad.addColorStop(1, "#ca8a04");
+      bodyGrad.addColorStop(0, "#fefce8");
+      bodyGrad.addColorStop(0.6, "#fde047");
+      bodyGrad.addColorStop(1, "#a16207");
       ctx.fillStyle = bodyGrad;
       ctx.beginPath();
       ctx.arc(cx, cy, 84, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = "rgba(254, 249, 195, 0.55)";
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(cx, cy, 84, 0, Math.PI * 2);
       ctx.stroke();
@@ -2394,12 +2390,12 @@
         if (!sp.visible) return;
         const u = sp.userData;
         const pulse = Math.sin(elapsedTime * u.twinkleSpeed + u.twinklePhase);
-        const pulseAmp = u.isSolarSystem ? 0.03 : 0.12;
+        const pulseAmp = u.isSolarSystem ? 0.02 : 0.12;
         const currentScale = u.baseScale * (1 + pulse * pulseAmp);
         sp.scale.set(currentScale, currentScale, 1);
 
         if (u.isSolarSystem) {
-          sp.material.opacity = 0.96;
+          sp.material.opacity = 0.86;
         } else {
           const heightRatio = Math.max(0, Math.min(1, (sp.position.y + 5) / 250));
           const fogFactor = 0.45 + heightRatio * 0.55;
