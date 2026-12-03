@@ -172,6 +172,39 @@
       font-weight: 600;
     }
 
+    /* ★ ズーム倍率ピルバッジ（右下に配置・タップで1.0xへリセット） ★ */
+    .zoom-badge {
+      position: absolute;
+      bottom: calc(max(10px, env(safe-area-inset-bottom)) + 64px);
+      right: 16px;
+      background: rgba(6, 18, 41, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--neon-glow);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      opacity: 0;
+      transition: opacity 0.4s ease, transform 0.2s ease, border-color 0.2s ease;
+      z-index: 25;
+    }
+    .zoom-badge:active {
+      transform: scale(0.93);
+    }
+    .zoom-badge.is-zoomed {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      box-shadow: 0 4px 16px rgba(251, 191, 36, 0.25);
+    }
+
     .ui-layer {
       position: absolute;
       top: 0; left: 0;
@@ -756,7 +789,7 @@
           </svg>
         </div>
         <div class="tut-card-desc">
-          画面をスワイプしたり、星をタップしたりして視点を動かします。細かい調整や特定の星を探すときに便利です。
+          画面をスワイプしたり、ピンチ操作で拡大（ズーム）したりして視点を動かせます。木星の縞模様や土星の環も間近で観察できます。
         </div>
 
         <div class="tut-card-content">
@@ -775,7 +808,7 @@
             <div class="tut-usage-title">使い方</div>
             <ul class="tut-usage-list">
               <li><span class="tut-usage-num">①</span> <span>スワイプ：上下左右に視点を移動</span></li>
-              <li><span class="tut-usage-num">②</span> <span>中央の丸枠に星を入れると名前を表示</span></li>
+              <li><span class="tut-usage-num">②</span> <span>ピンチ / ホイール：天体を拡大ズーム</span></li>
               <li><span class="tut-usage-num">③</span> <span>タップ：星を選択して解説を表示</span></li>
             </ul>
           </div>
@@ -803,7 +836,7 @@
       <div class="tut-point-box">
         <div class="tut-point-title"><span>✨</span> <span>観測のポイント</span></div>
         <ul class="tut-point-list">
-          <li>中央の丸枠に星を合わせると、自動で星座名と星の名前が表示されます。</li>
+          <li>2本指のピンチ操作（PCはホイール）で、木星の模様や土星の環までズームできます。</li>
           <li>「ウサタ先生」タブでは、今見えている星についてAIに質問できます。</li>
         </ul>
       </div>
@@ -832,6 +865,11 @@
         </button>
       </div>
     </div>
+
+    <!-- ズーム倍率リセットバッジ -->
+    <button id="zoom-badge" class="zoom-badge" onclick="resetZoom(event)" title="タップで標準倍率(1.0x)に戻す">
+      <span>🔭</span><span id="zoom-badge-text">1.0x</span>
+    </button>
 
     <!-- 時刻変更モーダル -->
     <div id="time-modal" class="glass-card time-modal">
@@ -1027,7 +1065,7 @@
 
         <div class="setting-item" style="flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 10px;">
           <div class="setting-label" style="color: var(--neon-glow);">アプリ情報</div>
-          <div class="setting-desc">Tottori Star Pocket v73.0.0</div>
+          <div class="setting-desc">Tottori Star Pocket v74.0.0</div>
           <div class="setting-desc">Powered by Gemini 3.8 Flash & Three.js</div>
         </div>
       </div>
@@ -1303,6 +1341,37 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
 
+    /* ★ ズーム制御パラメータ（FOV連動・ピンチ＆ホイール対応） ★ */
+    const BASE_FOV = 75;
+    const MIN_FOV = 18.75; // 最大 4.0x
+    const MAX_FOV = 93.75; // 最小 0.8x（広角）
+    let currentFov = BASE_FOV;
+    let targetFov = BASE_FOV;
+    let isPinching = false;
+    let initialPinchDistance = 0;
+    let initialPinchFov = BASE_FOV;
+
+    function updateZoomUI() {
+      const zoomRatio = BASE_FOV / currentFov;
+      const badge = document.getElementById('zoom-badge');
+      const badgeText = document.getElementById('zoom-badge-text');
+      if (badgeText) {
+        badgeText.innerText = `${zoomRatio.toFixed(1)}x`;
+      }
+      if (badge) {
+        if (Math.abs(zoomRatio - 1.0) >= 0.08) {
+          badge.classList.add('is-zoomed');
+        } else {
+          badge.classList.remove('is-zoomed');
+        }
+      }
+    }
+
+    function resetZoom(e) {
+      if (e) e.stopPropagation();
+      targetFov = BASE_FOV;
+    }
+
     const starrySkyGroup = new THREE.Group();
     scene.add(starrySkyGroup);
 
@@ -1399,7 +1468,7 @@
       compassMarkersGroup.add(sp);
     });
 
-    /* ★ 惑星・月専用のテクスチャ生成（眩しすぎる後光を抑え、模様と色が自然に際立つ落ち着いた表現） ★ */
+    /* ★ 惑星・月専用のテクスチャ生成（ズームしても美しい高精細ディテール） ★ */
     function createPlanetTexture(id) {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
@@ -2052,6 +2121,7 @@
       if(tutScreen) tutScreen.style.display = 'none';
       document.getElementById('main-header').style.opacity = '1';
       document.getElementById('main-nav').style.opacity = '1';
+      document.getElementById('zoom-badge').style.opacity = '1';
       closeAllSheets();
       updateCompassDisplay();
       renderStarList();
@@ -2170,7 +2240,7 @@
       updateCompassDisplay();
     }
 
-    /* ★ コンパス・高度・砂丘シルエット沈み込み計算 ★ */
+    /* ★ コンパス・高度・砂丘シルエット沈み込み計算（ズーム倍率とも連動） ★ */
     function updateCompassDisplay() {
       const dir = new THREE.Vector3();
       camera.getWorldDirection(dir);
@@ -2198,9 +2268,11 @@
 
       const duneElem = document.getElementById('dune-silhouette');
       if (duneElem && !duneElem.classList.contains('is-hidden')) {
-        const shiftFactor = Math.max(0, Math.min(1, (altDeg - 15) / 45));
-        const translateYPercentage = shiftFactor * 75;
-        const opacityValue = 1 - (shiftFactor * 0.75);
+        const zoomRatio = BASE_FOV / currentFov;
+        const zoomOutOffset = Math.max(0, (zoomRatio - 1.0) * 1.4);
+        const shiftFactor = Math.max(0, Math.min(1, ((altDeg - 15) / 45) + zoomOutOffset));
+        const translateYPercentage = shiftFactor * 85;
+        const opacityValue = Math.max(0, 1 - (shiftFactor * 0.9));
         duneElem.style.transform = `translateY(${translateYPercentage}%)`;
         duneElem.style.opacity = opacityValue;
       }
@@ -2249,7 +2321,21 @@
       targetQuaternion.copy(qBase.multiply(q));
     }
 
+    function getTouchDistance(touches) {
+      const dx = touches[0].clientX - touches[1].clientX;
+      const dy = touches[0].clientY - touches[1].clientY;
+      return Math.hypot(dx, dy);
+    }
+
     function onPointerStart(e) {
+      if (e.touches && e.touches.length === 2) {
+        isPinching = true;
+        isDragging = true;
+        initialPinchDistance = getTouchDistance(e.touches);
+        initialPinchFov = targetFov;
+        return;
+      }
+      isPinching = false;
       if (isGyroActive) disableGyro();
       isDragging = false;
       const x = e.touches ? e.touches[0].clientX : e.clientX;
@@ -2258,13 +2344,30 @@
     }
 
     function onPointerMove(e) {
+      if (e.touches && e.touches.length === 2) {
+        if (!isPinching) {
+          isPinching = true;
+          initialPinchDistance = getTouchDistance(e.touches);
+          initialPinchFov = targetFov;
+        }
+        const currentDist = getTouchDistance(e.touches);
+        if (initialPinchDistance > 0 && currentDist > 0) {
+          const scale = currentDist / initialPinchDistance;
+          targetFov = Math.max(MIN_FOV, Math.min(MAX_FOV, initialPinchFov / scale));
+        }
+        return;
+      }
+      if (isPinching) return;
+
       const x = e.touches ? e.touches[0].clientX : e.clientX;
       const y = e.touches ? e.touches[0].clientY : e.clientY;
       const dx = x - prevMouse.x, dy = y - prevMouse.y;
       if (Math.abs(dx) > 3 || Math.abs(dy) > 3) isDragging = true;
       if (isDragging) {
-        viewLon -= dx * 0.15;
-        viewLat += dy * 0.15;
+        // ズーム倍率に合わせてスワイプ感度を自動調整（拡大時は微調整しやすい速度に）
+        const zoomSpeedScale = currentFov / BASE_FOV;
+        viewLon -= dx * 0.15 * zoomSpeedScale;
+        viewLat += dy * 0.15 * zoomSpeedScale;
         viewLat = Math.max(minPitch, Math.min(maxPitch, viewLat));
 
         const euler = new THREE.Euler(THREE.MathUtils.degToRad(viewLat), THREE.MathUtils.degToRad(viewLon), 0, 'YXZ');
@@ -2275,18 +2378,32 @@
     }
 
     function onPointerEnd(e) {
-      if (!isDragging && (!e.touches || e.touches.length === 0)) {
+      if (e.touches && e.touches.length < 2) {
+        isPinching = false;
+        if (e.touches.length === 1) {
+          prevMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+      }
+
+      if (!isDragging && !isPinching && (!e.touches || e.touches.length === 0)) {
         const x = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
         const y = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
         const mouse = new THREE.Vector2((x/window.innerWidth)*2 - 1, -(y/window.innerHeight)*2 + 1);
         const rc = new THREE.Raycaster();
         rc.setFromCamera(mouse, camera);
-        rc.params.Sprite.threshold = 24;
+        rc.params.Sprite.threshold = 24 * (currentFov / BASE_FOV);
 
         const visibleSprites = starSprites.filter(sp => sp.visible);
         const intersects = rc.intersectObjects(visibleSprites);
         if (intersects.length > 0) openStarSheet(intersects[0].object.userData);
       }
+    }
+
+    // PCマウスホイールでのズーム操作
+    function onWheelZoom(e) {
+      e.preventDefault();
+      const zoomFactor = e.deltaY > 0 ? 1.08 : 0.92;
+      targetFov = Math.max(MIN_FOV, Math.min(MAX_FOV, targetFov * zoomFactor));
     }
 
     container.addEventListener('mousedown', onPointerStart);
@@ -2295,6 +2412,7 @@
     container.addEventListener('touchstart', onPointerStart, {passive:true});
     window.addEventListener('touchmove', onPointerMove, {passive:true});
     window.addEventListener('touchend', onPointerEnd);
+    container.addEventListener('wheel', onWheelZoom, {passive:false});
 
     // 各星IDに対応する星座・種別名マップ
     const starConstellationMap = {
@@ -2384,6 +2502,15 @@
       requestAnimationFrame(animate);
       const elapsedTime = clock.getElapsedTime();
 
+      // スムーズなズーム（FOV）補間
+      if (Math.abs(currentFov - targetFov) > 0.05) {
+        currentFov += (targetFov - currentFov) * 0.16;
+        camera.fov = currentFov;
+        camera.updateProjectionMatrix();
+        updateZoomUI();
+        updateCompassDisplay();
+      }
+
       bgMat.opacity = 0.85 + Math.cos(elapsedTime * 2.1) * 0.08;
 
       starSprites.forEach(sp => {
@@ -2404,7 +2531,9 @@
       });
 
       if (isGyroActive) {
-        const slerpFactor = 0.02 + gyroSensitivityLevel * 0.015;
+        // 拡大中はジャイロの手ブレを抑えるため追従を少しマイルドに調整
+        const zoomDamp = Math.max(0.35, currentFov / BASE_FOV);
+        const slerpFactor = (0.02 + gyroSensitivityLevel * 0.015) * zoomDamp;
         camera.quaternion.slerp(targetQuaternion, slerpFactor);
         updateCompassDisplay();
       } else if (isAutoRotate && !isDragging) {
